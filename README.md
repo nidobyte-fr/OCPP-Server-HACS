@@ -2,7 +2,7 @@
 
 Deux cards Lovelace pour l'add-on Home Assistant **OCPP Backoffice Server** ([MrTh0m/hassio-addons](https://github.com/MrTh0m/hassio-addons)). Elles lisent les entités que l'add-on publie par MQTT Discovery.
 
-- `custom:ocpp-charger-card` : statut d'un connecteur, puissance, bilan de la session ou de la dernière charge, choix du véhicule, bouton pour démarrer ou arrêter.
+- `custom:ocpp-charger-card` : statut d'un connecteur, puissance et sa courbe, bilan de la session ou de la dernière charge, choix du véhicule, bouton pour démarrer ou arrêter.
 - `custom:ocpp-vehicle-card` : consommation et coût estimés aux 100 km, dernière charge, kilométrage, cumuls du mois.
 
 Add-on requis : **0.19.43 ou plus récent** (capteur « En ligne », choix du véhicule, capteurs dérivés et cumuls mensuels du véhicule). Avec une version plus ancienne, les éléments correspondants sont masqués ou affichent « n/d ».
@@ -30,7 +30,45 @@ subtitle: Schneider EVlink Home
 | `name` | non | Nom affiché |
 | `subtitle` | non | Ligne sous le nom |
 | `image` | non | URL d'une image de votre borne (par exemple `/local/borne.png`), à la place du dessin par défaut |
+| `graph_hours` | non | Hors charge, durée couverte par le graphique, en heures (24 par défaut) |
+| `hide` | non | Blocs à masquer, voir ci-dessous |
+| `colors` | non | Couleurs par statut, voir ci-dessous |
 | `entities` | non | Remplacer une entité retrouvée automatiquement |
+
+Toutes les options sauf `entities` sont aussi dans l'éditeur visuel.
+
+### Graphique de puissance
+
+Pendant une charge, le graphique montre la puissance depuis le début de la session ; hors charge, celle des `graph_hours` dernières heures. Il vient de l'historique de Home Assistant (le capteur de puissance doit être enregistré par le recorder, ce qui est le cas par défaut) et se complète en direct. Un clic l'ouvre en grand dans la fenêtre de l'entité.
+
+### Blocs masquables
+
+| Valeur de `hide` | Bloc |
+| --- | --- |
+| `online` | Indicateur « En ligne » |
+| `image` | Image de la borne |
+| `graph` | Graphique de puissance |
+| `steps` | Frise des étapes |
+| `stats` | Chiffres de la session ou de la dernière charge |
+| `vehicle` | Choix du véhicule |
+| `action` | Bouton démarrer ou arrêter |
+| `footer` | Pied de card (compteur, charge précédente) |
+
+### Couleurs
+
+Clés de `colors` : `available`, `preparing`, `charging`, `suspended` (les deux pauses), `finishing`, `reserved`, `unavailable`, `faulted`, `offline`. Valeur : une couleur CSS (`"#ff8800"`, `"rgb(255, 136, 0)"`) ou `[r, g, b]`. La couleur sert au badge de statut, à la frise, au bouton, au graphique et au voyant de l'image.
+
+```yaml
+type: custom:ocpp-charger-card
+entity: sensor.borne_xxx_connecteur_1_statut
+graph_hours: 12
+hide: [steps, footer]
+colors:
+  charging: "#00a0e9"
+  suspended: [255, 152, 0]
+```
+
+### Image
 
 L'image par défaut est un dessin de borne murale générique, sans marque, à voyant vert. La card recolore le voyant selon le statut (bleu en charge, orange en pause, rouge en défaut, gris hors ligne). Une image personnalisée est recolorée de la même façon : partez d'un visuel à voyant vert, déposé dans `config/www/`.
 
@@ -49,6 +87,8 @@ entity: binary_sensor.ma_voiture_en_charge
 | --- | --- | --- |
 | `entity` | oui | Capteur « En charge » du véhicule |
 | `name` | non | Nom affiché (par défaut, celui de l'appareil) |
+| `hide` | non | Blocs à masquer : `status` (pastille en charge), `session` (charge en cours), `efficiency` (consommation et coût aux 100 km), `last` (dernière charge), `distance` (distance et odomètre), `month` (cumuls du mois) |
+| `colors` | non | `charging` (en charge), `idle` (pas en charge), `battery` (barre de batterie) |
 | `entities` | non | Remplacer une entité retrouvée automatiquement |
 
 La consommation et le coût aux 100 km sont des estimations : ils supposent que la dernière charge a rendu à la batterie ce que les kilomètres parcourus depuis la charge précédente avaient consommé. Ils demandent l'odomètre saisi sur les deux charges.
@@ -105,3 +145,13 @@ entity: sensor.borne_xxx_connecteur_1_statut
 entities:
   online: binary_sensor.ma_borne_en_ligne
 ```
+
+## Identifiants d'entités d'une ancienne version de l'add-on
+
+Home Assistant fixe l'identifiant d'une entité à sa création et ne le change plus, même quand l'add-on renomme l'entité. Une entité créée par une ancienne version peut donc avoir un identifiant différent de celui attendu ci-dessus. Les cards la retrouvent quand même par son nom ; la correction n'est utile que pour avoir des identifiants cohérents (automatisations, modèles).
+
+1. Repérer l'identifiant réel : Outils de développement, États, filtrer sur le nom (par exemple « énergie totale »).
+2. Paramètres, Appareils et services, Entités, ouvrir l'entité, roue dentée, champ **ID de l'entité**.
+3. Saisir l'identifiant attendu, sur le même préfixe que les autres entités de l'appareil, puis **Mettre à jour**.
+
+Ne pas utiliser le bouton de réinitialisation à côté du champ : il reconstruit l'identifiant à partir du nom actuel de l'appareil, qui peut différer du préfixe des autres entités. L'historique et les statistiques suivent l'entité renommée ; vérifier ensuite le tableau de bord Énergie et les automatisations qui utilisaient l'ancien identifiant.
