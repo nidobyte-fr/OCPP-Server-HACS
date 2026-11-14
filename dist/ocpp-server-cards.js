@@ -7,7 +7,7 @@
  * donner l'entité principale ; les autres sont retrouvées par leur identifiant
  * ou leur nom, et chacune peut être remplacée dans la clé `entities`.
  */
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 
 /* Statuts OCPP 1.6 d'un connecteur. `key` : nom de la couleur dans l'option
  * `colors`. `step` : position sur la frise Disponible > Branchée > En charge >
@@ -660,22 +660,57 @@ class OcppChargerCard extends OcppBaseCard {
     const missing = this._hass.states[this._ids.status] ? "" : `<div class="warn">Entité introuvable : ${esc(this._ids.status)}</div>`;
 
     this.shadowRoot.innerHTML = `<style>${BASE_STYLE}
-      .hero { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; }
-      .main { display: flex; gap: 20px; align-items: center; flex: 1 1 260px; min-width: 0; }
+      /* Zone du haut toujours sur une ligne : image, libellé et graphique se
+         réduisent avec la largeur de la card (requêtes de conteneur plus bas). */
+      ha-card { container-type: inline-size; container-name: ocpp; }
+      .hero { display: flex; flex-wrap: nowrap; gap: 24px; align-items: center; }
+      .main { display: flex; gap: 20px; align-items: center; flex: 0 1 auto; min-width: 0; }
       .main img { width: 104px; height: 152px; object-fit: contain; flex: none; }
-      .txt { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+      .txt { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; overflow-wrap: anywhere; }
       .power { display: flex; align-items: baseline; gap: 6px; }
       .powerval { font-size: 52px; font-weight: 700; line-height: 1; }
       .powerunit { font-size: 20px; color: var(--secondary-text-color); }
       .state { font-size: 28px; font-weight: 700; line-height: 1.15; }
       .hint { font-size: 14px; color: var(--secondary-text-color); min-height: 1em; }
-      .graph { flex: 1 1 240px; min-width: 200px; display: flex; flex-direction: column; gap: 6px; padding: 12px; margin: 0;
+      .graph { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px; margin: 0;
                border: 0; border-radius: 10px; background: var(--secondary-background-color); color: var(--secondary-text-color);
                font: inherit; text-align: left; cursor: pointer; }
       .graph .row { font-size: 11px; }
       .gbox { position: relative; display: block; height: 100px; }
       .gbox svg { display: block; width: 100%; height: 100%; }
-      .gmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+      .gmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; text-align: center; }
+      /* Card moyenne (tablette en colonne, petit écran mural) : tout se réduit,
+         le graphique perd ses légendes. */
+      @container ocpp (max-width: 560px) {
+        .hero { gap: 12px; }
+        .main { gap: 12px; }
+        .main img { width: 64px; height: 94px; }
+        .txt { gap: 4px; }
+        .chip { font-size: 10px; padding: 2px 8px; gap: 4px; }
+        .powerval { font-size: 34px; }
+        .powerunit { font-size: 14px; }
+        .state { font-size: 19px; }
+        .hint { font-size: 12px; }
+        .graph { padding: 6px; gap: 0; min-width: 36%; }
+        .graph .row { display: none; }
+        .gbox { height: 72px; }
+        .gmsg { font-size: 10px; }
+      }
+      /* Très petite card : encore plus compact, l'indication sous le statut
+         disparaît pendant la charge comme au repos. */
+      @container ocpp (max-width: 380px) {
+        .hero, .main { gap: 8px; }
+        .main img { width: 44px; height: 66px; }
+        .powerval { font-size: 26px; }
+        .powerunit { font-size: 12px; }
+        .state { font-size: 16px; }
+        .hint { display: none; }
+        .gbox { height: 56px; }
+        .grid { gap: 6px; }
+        .tile { padding: 8px; }
+        .value { font-size: 16px; white-space: nowrap; }
+        .steps { font-size: 10px; gap: 4px; }
+      }
       .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: 11px; text-align: center; color: var(--secondary-text-color); }
       .step { display: flex; flex-direction: column; gap: 6px; }
       .bar { height: 4px; border-radius: 2px; background: var(--divider-color); }

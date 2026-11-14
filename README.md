@@ -41,6 +41,8 @@ Toutes les options sauf `entities` sont aussi dans l'éditeur visuel.
 
 Pendant une charge, le graphique montre la puissance depuis le début de la session ; hors charge, celle des `graph_hours` dernières heures. Il vient de l'historique de Home Assistant (le capteur de puissance doit être enregistré par le recorder, ce qui est le cas par défaut) et se complète en direct. Un clic l'ouvre en grand dans la fenêtre de l'entité.
 
+L'image, le statut et le graphique restent toujours sur une même ligne. Sur une card étroite (écran mural, colonne de tablette), ils se réduisent : sous 560 px de large le graphique perd ses légendes, sous 380 px l'indication sous le statut disparaît.
+
 ### Blocs masquables
 
 | Valeur de `hide` | Bloc |
