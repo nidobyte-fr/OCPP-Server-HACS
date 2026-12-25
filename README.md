@@ -1,6 +1,6 @@
 # OCPP Server Cards
 
-Deux cards Lovelace pour l'add-on Home Assistant **OCPP Backoffice Server** ([MrTh0m/hassio-addons](https://github.com/MrTh0m/hassio-addons)). Elles lisent les entités que l'add-on publie par MQTT Discovery.
+Deux cards Lovelace pour l'add-on Home Assistant **OCPP Backoffice Server** ([nidobyte-fr/hassio-addons](https://github.com/nidobyte-fr/hassio-addons)). Elles lisent les entités que l'add-on publie par MQTT Discovery.
 
 - `custom:ocpp-charger-card` : statut d'un connecteur, puissance et sa courbe, bilan de la session ou de la dernière charge, choix du véhicule, bouton pour démarrer ou arrêter.
 - `custom:ocpp-vehicle-card` : consommation et coût estimés aux 100 km, dernière charge, kilométrage, cumuls du mois.
@@ -10,7 +10,7 @@ Add-on requis : **0.19.43 ou plus récent** (capteur « En ligne », choix du v�
 ## Installation (HACS)
 
 1. HACS, menu à trois points, **Dépôts personnalisés**.
-2. Ajouter `https://github.com/MrTh0m/OCPP-Server-HACS`, type **Dashboard**.
+2. Ajouter `https://github.com/nidobyte-fr/OCPP-Server-HACS`, type **Dashboard**.
 3. Installer « OCPP Server Cards », puis recharger le navigateur.
 
 Installation manuelle : copier `dist/ocpp-server-cards.js` dans `config/www/` et l'ajouter comme ressource `/local/ocpp-server-cards.js` (module JavaScript).
